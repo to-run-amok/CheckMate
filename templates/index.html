@@ -1,0 +1,75 @@
+{% extends "base.html" %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="text-center py-5">
+      <i
+        class="fas fa-clipboard-check text-primary"
+        style="font-size: 4rem"
+      ></i>
+      <h1 class="display-4 mt-3">CheckMate</h1>
+      <p class="lead text-muted">
+        A modern, secure attendance system for your institution.
+      </p>
+      <div class="mt-4">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('login') }}">
+          <i class="fas fa-sign-in-alt me-2"></i>Secure Login
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <h4 class="card-title text-center mb-4">System Features</h4>
+        <div class="row">
+          <div class="col-md-4">
+            <h5><i class="fas fa-user-shield text-primary me-2"></i>Admin</h5>
+            <ul class="list-unstyled ms-3">
+              <li>
+                <i class="fas fa-check text-success me-2"></i>Full User
+                Management
+              </li>
+              <li>
+                <i class="fas fa-check text-success me-2"></i>System Auditing
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>
+              <i class="fas fa-chalkboard-teacher text-primary me-2"></i>Teacher
+            </h5>
+            <ul class="list-unstyled ms-3">
+              <li>
+                <i class="fas fa-check text-success me-2"></i>Create Sessions
+              </li>
+              <li>
+                <i class="fas fa-check text-success me-2"></i>Live Attendance
+                View
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>
+              <i class="fas fa-user-graduate text-primary me-2"></i>Student
+            </h5>
+            <ul class="list-unstyled ms-3">
+              <li>
+                <i class="fas fa-check text-success me-2"></i>Network-based
+                Marking
+              </li>
+              <li>
+                <i class="fas fa-check text-success me-2"></i>Emergency Code
+                Backup
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="alert alert-info mt-4">
+          <i class="fas fa-shield-alt me-2"></i>
+          <strong>Secure Access:</strong> Please contact your administrator for
+          login credentials.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

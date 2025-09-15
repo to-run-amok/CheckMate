@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}CheckMate{% endblock %}</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- Base Styles --- */
+      body {
+        transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+      }
+      .navbar {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      }
+
+      /* --- THIS IS THE FIX: More comprehensive dark mode styles --- */
+      html[data-theme="dark"] {
+        --bs-body-bg: #1c1c1e;
+        --bs-body-color: #e5e5e7;
+        --bs-tertiary-bg: #2c2c2e;
+        --bs-border-color: #3a3a3c;
+        color-scheme: dark;
+      }
+      html[data-theme="dark"] body {
+        background-color: var(--bs-body-bg);
+        color: var(--bs-body-color);
+      }
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] .modal-content,
+      html[data-theme="dark"] .list-group-item {
+        background-color: var(--bs-tertiary-bg);
+        border-color: var(--bs-border-color);
+        color: var(--bs-body-color); /* Ensure text inside is light */
+      }
+      html[data-theme="dark"] .table {
+        --bs-table-bg: var(--bs-tertiary-bg);
+        --bs-table-striped-bg: #3a3a3c;
+        --bs-table-hover-bg: #3c3c3e;
+        border-color: var(--bs-border-color);
+        color: var(--bs-body-color); /* Ensure table text is light */
+      }
+      html[data-theme="dark"] .form-control,
+      html[data-theme="dark"] .form-select {
+        background-color: #3a3a3c;
+        color: var(--bs-body-color);
+        border-color: #545458;
+      }
+      html[data-theme="dark"] .bg-light {
+        background-color: var(--bs-tertiary-bg) !important;
+      }
+      html[data-theme="dark"] .text-muted {
+        color: #8e8e93 !important;
+      }
+      html[data-theme="dark"] .dropdown-menu {
+        background-color: var(--bs-tertiary-bg);
+        border-color: var(--bs-border-color);
+      }
+      html[data-theme="dark"] .dropdown-item {
+        color: var(--bs-body-color);
+      }
+      html[data-theme="dark"] .dropdown-item:hover {
+        background-color: #545458;
+      }
+      html[data-theme="dark"] code {
+        color: #f0ad4e; /* Make code blocks stand out */
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+          <i class="fas fa-clipboard-check me-2"></i>CheckMate
+        </a>
+        <div class="d-flex align-items-center">
+          <input
+            type="checkbox"
+            id="darkModeToggle"
+            class="form-check-input me-3"
+            title="Toggle Dark Mode"
+          />
+          <ul class="navbar-nav">
+            {% if session.user_id %}
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="navbarUserDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="fas fa-user-circle me-1"></i> {{ session.username }}
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end"
+                aria-labelledby="navbarUserDropdown"
+              >
+                <li>
+                  <h6 class="dropdown-header">
+                    Role: {{ session.role|title }}
+                  </h6>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('dashboard') }}"
+                    ><i class="fas fa-th-large fa-fw me-2"></i>Dashboard</a
+                  >
+                </li>
+                {% if session.role == 'admin' %}
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('admin.users') }}"
+                    ><i class="fas fa-cogs fa-fw me-2"></i>Admin Panel</a
+                  >
+                </li>
+                {% endif %}
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('change_password') }}"
+                    ><i class="fas fa-key fa-fw me-2"></i>Change Password</a
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a
+                    class="dropdown-item text-danger"
+                    href="{{ url_for('logout') }}"
+                    ><i class="fas fa-sign-out-alt fa-fw me-2"></i>Logout</a
+                  >
+                </li>
+              </ul>
+            </li>
+            {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('login') }}">
+                <i class="fas fa-sign-in-alt me-1"></i>Login
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container my-4">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div
+        class="alert alert-{{ category }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+      {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const darkModeToggle = document.getElementById("darkModeToggle");
+      const htmlEl = document.documentElement;
+      const savedTheme = localStorage.getItem("theme") || "light";
+
+      htmlEl.setAttribute("data-theme", savedTheme);
+      darkModeToggle.checked = savedTheme === "dark";
+
+      darkModeToggle.addEventListener("change", function () {
+        const theme = this.checked ? "dark" : "light";
+        htmlEl.setAttribute("data-theme", theme);
+        localStorage.setItem("theme", theme);
+      });
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

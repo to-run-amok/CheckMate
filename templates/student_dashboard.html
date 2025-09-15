@@ -1,0 +1,172 @@
+<!-- student_dashboard.html (With user-specific device ID) -->
+{% extends "base.html" %} {% block title %}Student Dashboard{% endblock %} {%
+block content %}
+<!-- Page Header and Session List -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Student Dashboard</h2>
+    <p class="text-muted">
+      Welcome, {{ user.name }}. Mark your attendance for active sessions below.
+    </p>
+  </div>
+</div>
+<div id="alert-container"></div>
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-light">
+    <h5 class="mb-0">
+      <i class="fas fa-signal text-primary me-2"></i>Available Sessions
+    </h5>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for session, teacher in sessions %}
+    <div
+      class="list-group-item d-flex justify-content-between align-items-center p-3"
+    >
+      <div>
+        <h5 class="mb-1">{{ session.subject }}</h5>
+        <small class="text-muted"
+          >Taught by {{ teacher.name }} | Ends at {{
+          session.end_time.strftime('%H:%M:%S') }}</small
+        >
+      </div>
+      <div>
+        {% if session.id in marked_ids %}
+        <button class="btn btn-success" disabled>
+          <i class="fas fa-check-circle me-2"></i>Marked
+        </button>
+        {% else %}
+        <button
+          class="btn btn-primary mark-attendance"
+          data-session-id="{{ session.id }}"
+        >
+          <i class="fas fa-hand-paper me-2"></i>Mark Attendance
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card-body text-center py-5">
+      <h5 class="text-muted">No active attendance sessions right now.</h5>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-light">
+    <h5 class="mb-0">
+      <i class="fas fa-key text-danger me-2"></i>Network Issues? Use Emergency
+      Code
+    </h5>
+  </div>
+  <div class="card-body">
+    <p>
+      If you cannot mark attendance due to network problems, get an emergency
+      code from your teacher and enter it below.
+    </p>
+    <form id="emergencyCodeForm" class="d-flex" style="max-width: 400px">
+      <input
+        type="text"
+        id="emergencyCodeInput"
+        class="form-control me-2"
+        placeholder="Enter 8-Character Code"
+        maxlength="8"
+        style="text-transform: uppercase"
+      />
+      <button type="submit" class="btn btn-danger">Submit Code</button>
+    </form>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // *** THIS IS THE FIX ***
+    // Create a unique key for localStorage based on the logged-in user's ID
+    const userId = "{{ user.id }}";
+    const deviceIdKey = `campusPresenceDeviceId_${userId}`;
+
+    // Get or create a unique device ID for this specific user
+    let deviceId = localStorage.getItem(deviceIdKey);
+    if (!deviceId) {
+      deviceId = crypto.randomUUID();
+      localStorage.setItem(deviceIdKey, deviceId);
+    }
+
+    // Add event listener for normal attendance
+    document.querySelectorAll(".mark-attendance").forEach((button) => {
+      button.addEventListener("click", function () {
+        const sessionId = this.getAttribute("data-session-id");
+        markAttendance(sessionId, deviceId, this);
+      });
+    });
+
+    // Add event listener for the emergency code form
+    const emergencyForm = document.getElementById("emergencyCodeForm");
+    if (emergencyForm) {
+      emergencyForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const codeInput = document.getElementById("emergencyCodeInput");
+        const code = codeInput.value.trim().toUpperCase();
+        if (code.length === 8) {
+          submitEmergencyCode(code, deviceId, this.querySelector("button"));
+        } else {
+          showAlert("Please enter a valid 8-character code.", "danger");
+        }
+      });
+    }
+  });
+
+  function markAttendance(sessionId, deviceId, button) {
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Marking...';
+    fetch(`/mark_attendance/${sessionId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device_id: deviceId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          button.className = "btn btn-success";
+          button.innerHTML = '<i class="fas fa-check-circle me-2"></i>Marked';
+          showAlert(data.message, "success");
+        } else {
+          button.disabled = false;
+          button.innerHTML =
+            '<i class="fas fa-hand-paper me-2"></i>Mark Attendance';
+          showAlert(data.message, "danger");
+        }
+      });
+  }
+
+  function submitEmergencyCode(code, deviceId, button) {
+    button.disabled = true;
+    button.innerHTML =
+      '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+    fetch("/emergency_attendance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emergency_code: code, device_id: deviceId }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          showAlert(data.message, "success");
+          setTimeout(() => window.location.reload(), 1500);
+        } else {
+          showAlert(data.message, "danger");
+          button.disabled = false;
+          button.innerHTML = "Submit Code";
+        }
+      });
+  }
+
+  function showAlert(message, type) {
+    const container = document.getElementById("alert-container");
+    container.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>`;
+  }
+</script>
+{% endblock %}

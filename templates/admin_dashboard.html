@@ -1,0 +1,186 @@
+{% extends "base.html" %} {% block title %}Admin Dashboard{% endblock %} {%
+block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Administrator Dashboard</h2>
+    <p class="text-muted">System overview and management tools.</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="card text-center h-100 shadow-sm">
+      <div class="card-body">
+        <i class="fas fa-users fa-2x text-primary mb-2"></i>
+        <h3 class="card-title">{{ stats.total_users }}</h3>
+        <p class="card-text text-muted">Total Users</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center h-100 shadow-sm">
+      <div class="card-body">
+        <i class="fas fa-chalkboard-teacher fa-2x text-primary mb-2"></i>
+        <h3 class="card-title">{{ stats.total_teachers }}</h3>
+        <p class="card-text text-muted">Teachers</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center h-100 shadow-sm">
+      <div class="card-body">
+        <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+        <h3 class="card-title">{{ stats.total_students }}</h3>
+        <p class="card-text text-muted">Students</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center h-100 shadow-sm">
+      <div class="card-body">
+        <i class="fas fa-wifi fa-2x text-success mb-2"></i>
+        <h3 class="card-title">{{ stats.active_sessions }}</h3>
+        <p class="card-text text-muted">Active Sessions</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-light">
+    <h5 class="mb-0">
+      <i class="fas fa-cogs me-2 text-primary"></i>Management Sections
+    </h5>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="list-group">
+          <a
+            href="{{ url_for('admin.users') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-users-cog fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Manage All Users</strong>
+              <small class="d-block text-muted"
+                >View, edit, or delete any user.</small
+              >
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.add_user') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-user-plus fa-fw me-3 text-success"></i>
+            <div>
+              <strong>Add a New User</strong>
+              <small class="d-block text-muted"
+                >Create a single new account.</small
+              >
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.bulk_add_users') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-upload fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Bulk Add Users</strong>
+              <small class="d-block text-muted"
+                >Add multiple users at once.</small
+              >
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="list-group">
+          <a
+            href="{{ url_for('admin.teachers') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-chalkboard-teacher fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Manage Teachers</strong>
+              <small class="d-block text-muted"
+                >View and manage all teacher accounts.</small
+              >
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.class_students', class_section='A') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-school fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Manage Class A</strong> ({{ stats.class_A }} students)
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.class_students', class_section='B') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-school fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Manage Class B</strong> ({{ stats.class_B }} students)
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.class_students', class_section='C') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-school fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Manage Class C</strong> ({{ stats.class_C }} students)
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="list-group">
+          <a
+            href="{{ url_for('admin.audit_logs') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-history fa-fw me-3 text-danger"></i>
+            <div>
+              <strong>Audit Logs</strong>
+              <small class="d-block text-muted"
+                >View system and user activity logs.</small
+              >
+            </div>
+          </a>
+          <a
+            href="{{ url_for('admin.temp_passwords') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-key fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Temporary Passwords</strong>
+              <small class="d-block text-muted"
+                >View credentials for new users.</small
+              >
+            </div>
+          </a>
+          <a
+            href="/debug/my_ip"
+            target="_blank"
+            class="list-group-item list-group-item-action d-flex align-items-center"
+          >
+            <i class="fas fa-network-wired fa-fw me-3 text-primary"></i>
+            <div>
+              <strong>Check My IP Address</strong>
+              <small class="d-block text-muted"
+                >Useful for configuring sessions.</small
+              >
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
